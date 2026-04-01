@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CRM System</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <!-- Header with Icons -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> 
+                CRM Dashboard
+            </div>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="userEmail">Loading...</span>
+                <button onclick="logout()" class="btn btn-small">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Stats Cards with Icons -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Total Leads</h3>
+                    <div class="number" id="totalLeads">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>New Leads</h3>
+                    <div class="number" id="newLeads">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Contacted</h3>
+                    <div class="number" id="contactedLeads">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Converted</h3>
+                    <div class="number" id="convertedLeads">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leads Section -->
+        <div class="leads-section">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> All Leads</h2>
+                <button onclick="showAddLeadModal()" class="btn">
+                    <i class="fas fa-plus"></i> Add New Lead
+                </button>
+            </div>
+            
+            <!-- Search and Filter Section -->
+            <div class="search-filter-section">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="🔍 Search by name, email or phone..." 
+                    class="search-input"
+                >
+                <select id="statusFilter" class="filter-select">
+                    <option value="all">📊 All Status</option>
+                    <option value="new">⭐ New</option>
+                    <option value="contacted">📞 Contacted</option>
+                    <option value="converted">✅ Converted</option>
+                </select>
+                <select id="sourceFilter" class="filter-select">
+                    <option value="all">🌐 All Sources</option>
+                    <option value="Website">🌐 Website</option>
+                    <option value="Facebook">📘 Facebook</option>
+                    <option value="Google">🔍 Google</option>
+                    <option value="Reference">👥 Reference</option>
+                    <option value="Other">📌 Other</option>
+                </select>
+                <button onclick="exportToCSV()" class="btn export-btn">
+                    <i class="fas fa-download"></i> Export to CSV
+                </button>
+            </div>
+            
+            <!-- Active Filters Display -->
+            <div id="activeFilters" class="active-filters"></div>
+            
+            <!-- Loading Spinner -->
+            <div id="loading" class="loading" style="display: flex;">
+                <div class="spinner"></div>
+                <p>Loading leads...</p>
+            </div>
+            
+            <!-- Leads Table -->
+            <div class="lead-table" id="leadsTable" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Name</th>
+                            <th><i class="fas fa-envelope"></i> Email</th>
+                            <th><i class="fas fa-phone"></i> Phone</th>
+                            <th><i class="fas fa-globe"></i> Source</th>
+                            <th><i class="fas fa-tag"></i> Status</th>
+                            <th><i class="fas fa-sticky-note"></i> Notes</th>
+                            <th><i class="fas fa-cog"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsList">
+                        <!-- Leads will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- No Data Message -->
+            <div id="noData" style="display: none; text-align: center; padding: 50px;">
+                <i class="fas fa-inbox no-data-icon"></i>
+                <p>No leads found. Add your first lead!</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Lead Modal -->
+    <div id="addLeadModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddLeadModal()">&times;</span>
+            <h2><i class="fas fa-plus-circle"></i> Add New Lead</h2>
+            <form id="addLeadForm">
+                <div class="form-group">
+                    <label for="name"><i class="fas fa-user"></i> Name *</label>
+                    <input type="text" id="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone"><i class="fas fa-phone"></i> Phone</label>
+                    <input type="tel" id="phone">
+                </div>
+                
+                <div class="form-group">
+                    <label for="source"><i class="fas fa-globe"></i> Source</label>
+                    <select id="source">
+                        <option value="Website">🌐 Website</option>
+                        <option value="Facebook">📘 Facebook</option>
+                        <option value="Google">🔍 Google</option>
+                        <option value="Reference">👥 Reference</option>
+                        <option value="Other">📌 Other</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%;">
+                    <i class="fas fa-save"></i> Add Lead
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Notes Modal -->
+    <div id="notesModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeNotesModal()">&times;</span>
+            <h2 id="leadName"><i class="fas fa-sticky-note"></i> Notes</h2>
+            <div id="notesList" class="notes-list">
+                <!-- Notes will be inserted here -->
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3><i class="fas fa-plus-circle"></i> Add Note</h3>
+                <textarea id="noteText" rows="3" style="width: 100%; padding: 10px; margin: 10px 0;"></textarea>
+                <button onclick="addNote()" class="btn" style="width: 100%;">
+                    <i class="fas fa-plus"></i> Add Note
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>
